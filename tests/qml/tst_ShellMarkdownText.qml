@@ -37,7 +37,8 @@ TestCase {
         compare(item.selectByMouse, true);
         verify(item.text.includes("# Heading"));
         verify(item.text.includes("**Bold**"));
-        verify(item.text.includes("|Name|Value|"));
+        // Qt 6.12+ pads table cells, so don't match the closing pipe.
+        verify(item.text.includes("|Name|Value"));
         verify(item.text.includes("[Qt](https://www.qt.io)"));
         verify(item.text.includes("<https://example.com/docs>"));
     }
