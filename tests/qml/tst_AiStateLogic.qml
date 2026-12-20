@@ -35,4 +35,18 @@ TestCase {
         compare(overrides.reasoning, "Because");
         compare(overrides.pending, true);
     }
+
+    function test_transcript_at_bottom_uses_slack() {
+        compare(AiStateLogic.transcriptAtBottom(100, 500, 400, 20), true);
+        compare(AiStateLogic.transcriptAtBottom(100, 500, 385, 20), true);
+        compare(AiStateLogic.transcriptAtBottom(100, 500, 300, 20), false);
+        compare(AiStateLogic.transcriptAtBottom(100, 50, 0, 20), true);
+    }
+
+    function test_transcript_new_line_count() {
+        compare(AiStateLogic.transcriptNewLineCount(500, 400, 20), 5);
+        compare(AiStateLogic.transcriptNewLineCount(519, 500, 20), 0);
+        compare(AiStateLogic.transcriptNewLineCount(300, 400, 20), 0);
+        compare(AiStateLogic.transcriptNewLineCount(500, 400, 0), 0);
+    }
 }

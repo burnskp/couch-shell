@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import "../../../theme" as Theme
 import "../../../ui" as Ui
+import "./AiStateLogic.js" as AiStateLogic
 
 Ui.ShellSurface {
     id: root
@@ -12,6 +13,8 @@ Ui.ShellSurface {
     property var shellStyle: Ui.ShellStyle.segmented
     property bool active: true
     property bool transcriptRegistered: false
+    readonly property real lineHeight: proseMetrics.lineSpacing
+    readonly property int newLineCount: root.paneState.transcriptFollowing ? 0 : AiStateLogic.transcriptNewLineCount(transcriptFlickable.contentHeight, root.paneState.transcriptNewContentAnchor, root.lineHeight)
 
     style: root.shellStyle
     tone: "subtle"
@@ -26,9 +29,28 @@ Ui.ShellSurface {
         boundsBehavior: Flickable.StopAtBounds
         contentWidth: width
         contentHeight: transcriptColumn.implicitHeight
-        onContentYChanged: root.paneState.recordTranscriptScroll(height, contentHeight, contentY)
+        onContentYChanged: root.paneState.recordTranscriptScroll(height, contentHeight, contentY, root.lineHeight)
         onHeightChanged: root.paneState.restoreTranscriptScroll(transcriptFlickable)
         onContentHeightChanged: root.paneState.restoreTranscriptScroll(transcriptFlickable)
+    }
+
+    FontMetrics {
+        id: proseMetrics
+
+        font.family: Theme.Theme.proseFontFamily
+        font.pixelSize: Theme.Theme.fontSize
+    }
+
+    Ui.ShellButton {
+        parent: root.contentItem
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        z: 1
+        visible: root.newLineCount > 0
+        style: root.shellStyle
+        variant: "accent"
+        text: "↓ " + root.newLineCount
+        onClicked: root.paneState.jumpToNewTranscriptOutput(transcriptFlickable, root.lineHeight)
     }
 
     ColumnLayout {

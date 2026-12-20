@@ -18,3 +18,13 @@ function streamUpdateOverrides(message, pending) {
 		pending: true,
 	};
 }
+
+function transcriptAtBottom(viewportHeight, contentHeight, contentY, slack) {
+	return Math.max(0, contentHeight - viewportHeight) - contentY <= slack;
+}
+
+// Approximate visual lines: added height / line height, so wrapped text counts per line.
+function transcriptNewLineCount(contentHeight, anchorHeight, lineHeight) {
+	if (!(lineHeight > 0)) return 0;
+	return Math.max(0, Math.floor((contentHeight - anchorHeight) / lineHeight));
+}

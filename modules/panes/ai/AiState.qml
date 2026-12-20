@@ -10,7 +10,11 @@ Item {
     property bool settingsPopoverOpen: false
     property string sessionQuery: ""
     property string inputText: ""
-    property real transcriptScrollProgress: 1.0
+    // Follow mode pins the transcript to the bottom; scrolling up pauses it at transcriptPausedY.
+    property bool transcriptFollowing: true
+    property real transcriptPausedY: 0
+    // Content height where unseen output starts; drives the "↓ N" new-lines badge.
+    property real transcriptNewContentAnchor: 0
     property int inputFocusRequest: 0
     property int transcriptRestoreRequest: 0
     property int activeTranscriptCount: 0
@@ -218,14 +222,17 @@ Item {
         root.settingsPopoverOpen = false;
     }
 
-    function recordTranscriptScroll(viewportHeight, contentHeight, contentY) {
-        const maxY = Math.max(0, contentHeight - viewportHeight);
-        if (maxY <= 0) {
-            root.transcriptScrollProgress = 1.0;
+    function recordTranscriptScroll(viewportHeight, contentHeight, contentY, slack) {
+        if (AiStateLogic.transcriptAtBottom(viewportHeight, contentHeight, contentY, slack)) {
+            root.transcriptFollowing = true;
             return;
         }
 
-        root.transcriptScrollProgress = Math.max(0, Math.min(1, contentY / maxY));
+        if (root.transcriptFollowing) {
+            root.transcriptFollowing = false;
+            root.transcriptNewContentAnchor = contentHeight;
+        }
+        root.transcriptPausedY = contentY;
     }
 
     function restoreTranscriptScroll(flickable) {
@@ -234,8 +241,20 @@ Item {
 
         Qt.callLater(function() {
             const maxY = Math.max(0, flickable.contentHeight - flickable.height);
-            flickable.contentY = maxY * root.transcriptScrollProgress;
+            flickable.contentY = root.transcriptFollowing ? maxY : Math.min(root.transcriptPausedY, maxY);
         });
+    }
+
+    // Puts the start of unseen output at the top of the viewport; resumes following if that reaches the bottom.
+    function jumpToNewTranscriptOutput(flickable, slack) {
+        const maxY = Math.max(0, flickable.contentHeight - flickable.height);
+        const target = Math.min(root.transcriptNewContentAnchor, maxY);
+        root.transcriptNewContentAnchor = flickable.contentHeight;
+        if (maxY - target <= slack)
+            root.transcriptFollowing = true;
+        else
+            root.transcriptPausedY = target;
+        flickable.contentY = root.transcriptFollowing ? maxY : target;
     }
 
     function requestTranscriptRestore() {
@@ -249,7 +268,7 @@ Item {
     }
 
     function scrollTranscriptToBottom() {
-        root.transcriptScrollProgress = 1.0;
+        root.transcriptFollowing = true;
         root.requestTranscriptRestore();
     }
 
@@ -591,7 +610,7 @@ Item {
             if (message.id === messageId) {
                 root.replaceMessage(sessionId, messageId, callback(message));
                 if (!options || options.scroll !== false)
-                    root.scrollTranscriptToBottom();
+                    root.requestTranscriptRestore();
                 return true;
             }
         }
@@ -638,7 +657,7 @@ Item {
         }, {scroll: false});
 
         if (changed)
-            root.scrollTranscriptToBottom();
+            root.requestTranscriptRestore();
 
         return changed;
     }
@@ -730,7 +749,7 @@ Item {
                 usage: event.usage || null,
                 webSearchStatus: ""
             });
-            root.scrollTranscriptToBottom();
+            root.requestTranscriptRestore();
             root.notifyCompletionIfHidden(sessionId, messageId);
             root.requestSessionTitle(sessionId);
             root.saveStateNow();
@@ -745,7 +764,7 @@ Item {
                 webSearchStatus: "",
                 content: event.message || "Codex request failed."
             });
-            root.scrollTranscriptToBottom();
+            root.requestTranscriptRestore();
             root.saveStateNow();
         }
     }
