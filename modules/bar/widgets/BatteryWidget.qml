@@ -5,7 +5,7 @@ import "../../../theme" as Theme
 import "../../../components" as Components
 
 Components.WidgetChip {
-    visible: Services.BatteryState.ready
+    shown: Services.BatteryState.ready
     appearancePreset: Theme.WidgetStyles.metric
     tone: Services.BatteryState.lowCritical ? Theme.WidgetStyles.toneWarning : Services.BatteryState.lowWarning ? Theme.WidgetStyles.toneCaution : Theme.WidgetStyles.toneNormal
     popupPreset: Components.HoverPopupPresets.battery

@@ -6,6 +6,8 @@ import "../theme" as Theme
 Components.ModuleChip {
     id: root
 
+    // Use instead of `visible`: the bar hides the wrapping Loader from this, so the chip leaves no gap.
+    property bool shown: true
     property string appearancePreset: Theme.WidgetStyles.metric
     property string tone: Theme.WidgetStyles.toneNormal
     property string popupPreset: Components.HoverPopupPresets.defaultPreset

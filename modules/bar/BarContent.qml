@@ -141,6 +141,8 @@ Item {
                 required property string modelData
 
                 Layout.alignment: Qt.AlignVCenter | Qt.AlignRight
+                // A hidden chip inside a visible Loader still takes layout space.
+                visible: (item as Components.WidgetChip)?.shown ?? true
                 sourceComponent: root.widgetComponents[modelData] ?? null
                 onLoaded: root.syncTrackedWidgets()
             }

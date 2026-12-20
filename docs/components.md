@@ -138,6 +138,8 @@ The icon glyph is rendered with `Components.CenteredGlyph`, which centers it on 
 
 Prefer `valueText` unless the widget really needs custom content. Use `valueContent` only when a plain text value is not enough.
 
+To hide a bar chip conditionally, bind `shown` rather than `visible`. `BarContent` wraps each chip in a `Loader` and hides that Loader from `shown`. A chip that sets `visible: false` itself still takes up its width in the bar.
+
 ## Popup Shell
 
 ### `Components.HoverPopupFrame`

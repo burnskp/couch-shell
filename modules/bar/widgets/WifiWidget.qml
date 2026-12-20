@@ -5,7 +5,7 @@ import "../../../theme" as Theme
 import "../../../components" as Components
 
 Components.WidgetChip {
-    visible: Services.NetworkState.available
+    shown: Services.NetworkState.available
     appearancePreset: Theme.WidgetStyles.metric
     popupPreset: Components.HoverPopupPresets.wifi
     popupWidth: 292
